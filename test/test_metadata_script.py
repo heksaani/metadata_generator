@@ -6,15 +6,14 @@ Aja: pytest test_metadata_script.py -v
 Oletus: testattava koodi on tiedostossa metadata_script.py samassa kansiossa.
 Jos moduulisi nimi on eri, muuta alla oleva import-rivi vastaavaksi.
 """
-import csv
 import builtins
-from pathlib import Path
+import csv
+from datetime import datetime
 from unittest.mock import patch
 
 import pytest
 
 import metadata_generator as ms
-
 
 # ---------------------------------------------------------------------------
 # validate_input
@@ -132,7 +131,7 @@ def test_create_sample_dictionary_file_without_r1_r2_marker(tmp_path, capsys):
     result = ms.create_sample_dictionary(str(tmp_path))
 
     captured = capsys.readouterr()
-    assert "does not contain R1/R2" in captured.out
+    assert "does not match expected R1/R2" in captured.out
     # Tiedostoa ei liitetä mihinkään näytteeseen
     assert all(v == [None, None] for v in result.values()) or result == {}
 
@@ -260,8 +259,8 @@ def test_main_end_to_end_writes_expected_csv(tmp_path, monkeypatch):
     monkeypatch.setattr(builtins, "input", lambda *_args: next(answers))
 
     ms.main()
-
-    out_file = fastq_dir / "metadata.csv"
+    date_str = datetime.now().strftime("%Y%m%d")
+    out_file = fastq_dir / f"metadata_{date_str}.csv"
     assert out_file.exists(), "metadata.csv ei syntynyt -- write_to_csv-kutsu puuttuu main()-funktiosta?"
 
     with open(out_file, newline="") as f:
@@ -311,7 +310,7 @@ def test_main_skips_sample_missing_r2(tmp_path, monkeypatch):
 
     ms.main()
 
-    out_file = fastq_dir / "metadata.csv"
+    out_file = fastq_dir / f"metadata_{datetime.now().strftime('%Y%m%d')}.csv"
     with open(out_file, newline="") as f:
         rows = list(csv.reader(f, delimiter=";"))
 
