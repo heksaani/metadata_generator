@@ -13,9 +13,9 @@ by InnuendoCLI (`;`-delimited CSV with a `#Pipeline-Species;...` header).
 
 ## Requirements
 
-- Python 3.9+
+- Python 3.10+
 - No external dependencies for running the script itself
-- [`pytest`](https://docs.pytest.org/) if you want to run the test suite
+- [uv](https://docs.astral.sh/uv/) for running the tests (installs pytest automatically)
 
 ## Usage
 
@@ -38,7 +38,7 @@ The script will:
    Instrument) that will be applied to every sample. Leave a field empty to be
    asked for it separately for each sample instead.
 3. Ask for the remaining metadata for each sample individually.
-4. Write `metadata.csv` into the fastq folder you provided in step 1.
+4. Write `metadata_<YYYYMMDD>.csv` into the fastq folder you provided in step 1.
 
 > **Note:** the metadata file must live in the same folder as the raw data when
 > you launch the InnuendoCLI pipeline — this script places it there automatically.
@@ -79,12 +79,12 @@ definitions.
 #Pipeline-Species;Primary-Identifier;RYMY-ID;...;Library;Library-Other;Add-Results
 Escherichia coli;SAMPLE1;124;...;Nextera XT;;y
 ```
+> **Warning:** running the script twice on the same day overwrites the earlier file.
 
 ## Running the tests
 
 ```bash
-pip install pytest
-pytest test_metadata_script.py -v
+uv run pytest
 ```
 
 The test suite covers input validation, date validation, sample-pair detection
