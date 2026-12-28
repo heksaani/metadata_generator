@@ -22,13 +22,14 @@ Finally, it will write the metadata information to a csv file called metadata.cs
 # Column 20: Library-Other
 # Column 21: Write reports (If omitted, assume "n". )
 """
-from pathlib import Path
-from collections import defaultdict
-from typing import Optional, List, DefaultDict
-import csv, os
-from datetime import datetime
-from dataclasses import dataclass
+import csv
+import os
 import re
+from collections import defaultdict
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+
 
 @dataclass
 class Field:
@@ -41,7 +42,7 @@ class Field:
     """
     key: str                 # Metadata-luokan attribuutin nimi
     question: str
-    options: Optional[List[str]] = None
+    options: list[str] | None = None
     mandatory: bool = False
     is_date: bool = False
     allow_common: bool = False
@@ -283,7 +284,7 @@ def parse_fastq_filename(filename: str):
     return None, None
 
 
-def create_sample_dictionary(sample_fastq_folder: str) -> DefaultDict[str, List[Optional[Path]]]:
+def create_sample_dictionary(sample_fastq_folder: str) -> defaultdict[str, list[Path | None]]:
     """..."""
     base_dir = Path(sample_fastq_folder)
     fastq_files = list(base_dir.rglob('*.fastq.gz'))
@@ -291,7 +292,7 @@ def create_sample_dictionary(sample_fastq_folder: str) -> DefaultDict[str, List[
         print(f"ERROR: No fastq.gz files found in the folder {sample_fastq_folder}")
         return defaultdict(lambda: [None, None])
 
-    sample_dict: DefaultDict[str, List[Optional[Path]]] = defaultdict(lambda: [None, None])
+    sample_dict: defaultdict[str, list[Path | None]] = defaultdict(lambda: [None, None])
 
     for file in fastq_files:
         identifier, read_num = parse_fastq_filename(file.name)
@@ -345,12 +346,12 @@ def main():
     "1. User is asked to give the path to the folder that contains fastq files.\n" \
     "2. You can set some of the metadata to be same for all samples\n" \
     "3. Then user is asked to give metadata information for each sample.\n" \
-    "4. Finally, the script will write the metadata information to a csv file called metadata.csv\n" \
+    "4. Finally, the script will write the metadata information to a csv file called metadata_<date>.csv\n" \
     "\n"
     "Compulsory fields are:\n" \
     "Pipeline-Species\nPrimary-Identifier\nSource\nOwner-Collection.\n" \
     "Sampling-Date and Sample-Received-Date are conditionally optional meaning one of them must be given.\n" )
-    print("")
+    print()
     while True:
         sample_fastq_folder= input("Give the path to folder where sample fastq files are located: ")
         if not sample_fastq_folder:
